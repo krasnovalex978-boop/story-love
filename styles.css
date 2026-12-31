@@ -234,14 +234,14 @@ html, body {
   left: 10px;
 }
 
-/* Bold Outlined Cinematic Subtitles */
+/* Bold Outlined Cinematic Subtitles (positioned just below eye level / over lower bed edge) */
 .subtitle-wrap {
   position: fixed;
   left: 50%;
-  bottom: 34px;
+  bottom: 26%;
   transform: translateX(-50%);
   z-index: 24;
-  width: min(90vw, 780px);
+  width: min(88vw, 760px);
   text-align: center;
   pointer-events: none;
 }
@@ -379,7 +379,7 @@ html, body {
   }
   .subtitle-wrap {
     width: calc(100% - 28px);
-    bottom: calc(env(safe-area-inset-bottom, 12px) + 22px);
+    bottom: 29%;
   }
   .subtitle-text {
     font-size: clamp(16px, 4.6vw, 22px);
