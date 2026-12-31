@@ -2079,7 +2079,7 @@
         setCameraGoal(1.55, 2.5, 0.85, 1.65, 2.5, -2.3);
         s0Sasha.setMood('neutral', timeSec);
         showBubble('', false);
-        setSubtitle('За окном обычный дождливый вечер...');
+        setSubtitle('');
       } else if (localT < 6.8) {
         setCameraGoal(1.22, 2.38, 0.65, -0.6, 1.48, -1.08);
         s0Sasha.setMood('neutral', timeSec);
@@ -2088,7 +2088,7 @@
           s0Phone.render('reels', { t: timeSec });
           lastPhoneDraw = timeSec;
         }
-        setSubtitle('Лежу на кровати, просто листаю рилсы.');
+        setSubtitle('');
       } else if (localT < 10.6) {
         if (lastBeatKey !== 's0-notif') {
           lastBeatKey = 's0-notif';
@@ -2097,7 +2097,7 @@
         }
         setCameraGoal(-0.56, 1.94, -1.56, -0.6, 1.74, -0.82);
         s0Sasha.setMood('smile', timeSec);
-        setSubtitle('И вдруг — уведомление от Сони!');
+        setSubtitle('«Ого... она написала»');
       } else if (localT < 13.2) {
         // CAMERA TURNS BACK TO SASHA — HIS EYES TURN INTO HEARTS (😍)!
         showBubble('', false);
@@ -2106,7 +2106,7 @@
         // Joyful head spring tilt when seeing her message!
         const joy = smooth((localT - 10.6) / 0.5);
         s0Sasha.headPivot.rotation.set(-0.08 * joy, 0.14 * joy, Math.sin(timeSec * 5) * 0.04);
-        setSubtitle('Сам не замечаю, как начинаю улыбаться.');
+        setSubtitle('«И сразу так тепло внутри»');
       } else {
         const draftFull = 'Привет! Уже намного лучше ✨';
         const chars = Math.floor(Math.min(1, (localT - 13.2) / 2.6) * draftFull.length);
@@ -2124,7 +2124,7 @@
         }
         setCameraGoal(-0.56, 1.94, -1.56, -0.6, 1.74, -0.82);
         s0Sasha.setMood('happy', timeSec);
-        setSubtitle('Сразу отвечаю — и переписка затягивает.');
+        setSubtitle('');
       }
     }
 
@@ -2149,7 +2149,7 @@
 
         s1Phone.group.position.set(-1.08, 1.09, 0.15);
         s1Phone.group.rotation.set(-Math.PI / 2, 0, 0.22);
-        setSubtitle('Сижу, пишу код. Телефон лежит рядом.');
+        setSubtitle('');
       } else if (localT < 7.4) {
         s1Sasha.headPivot.visible = true;
         s1Sasha.torso.visible = true;
@@ -2166,7 +2166,7 @@
         s1Sasha.root.rotation.y = 0.18;
         s1Sasha.setMood('smile', timeSec);
         s1Sasha.headPivot.rotation.set(0.22, -0.52, 0);
-        setSubtitle('Приходит сообщение от Сони...');
+        setSubtitle('«Всё остальное подождёт»');
       } else if (localT < 9.4) {
         s1Sasha.headPivot.visible = true;
         s1Sasha.torso.visible = true;
@@ -2191,7 +2191,7 @@
         s1Sasha.headPivot.rotation.set(0.16, 0.05, 0);
         s1Sasha.setMood('happy', timeSec);
         setCameraGoal(0.85, 2.15, 2.05, -0.46, 1.48, -0.25);
-        setSubtitle('Код подождёт — сразу беру телефон в руки!');
+        setSubtitle('');
       } else {
         // Symmetric POV: head & torso hidden so NOTHING (no ring/chain/head) ever blocks the keyboard!
         s1Sasha.headPivot.visible = false;
@@ -2216,7 +2216,7 @@
           lastPhoneDraw = timeSec;
         }
         setCameraToPhone(s1Phone.group, 0.78, 0, 0.02);
-        setSubtitle('И сразу печатаю ей ответ.');
+        setSubtitle('');
       }
     }
 
@@ -2306,7 +2306,7 @@
         s2Phone.group.visible = false;
         s2Leash.visible = true;
         setCameraGoal(0.62, 2.75, 4.95, 0.05, 0.72, 0.42);
-        setSubtitle('Гуляю с собакой и вырисовываю ногой сердечко на снегу.');
+        setSubtitle('');
       } else if (localT < 12.6) {
         // TRUE FIRST-PERSON TOP-DOWN POV FROM SASHA'S SIDE!
         updateSnowHeartTwoStrokes(1, 1);
@@ -2334,7 +2334,7 @@
           lastBeatKey = 's2-flash';
           triggerCameraFlash();
         }
-        setSubtitle('Навожу камеру сверху, складываю пальцы сердечком... и фоткаю!');
+        setSubtitle('');
       } else {
         // Symmetric POV into 3D phone showing sent photo with smileys!
         s2Sasha.torso.rotation.set(0, 0, 0);
@@ -2362,7 +2362,7 @@
           s2Phone.render('photo_sent', { replied: true });
         }
         setCameraToPhone(s2Phone.group, 0.80, 0, 0.02);
-        setSubtitle('Отправляю тебе фотку со смайликами и сердечками!');
+        setSubtitle('');
       }
     }
 
@@ -2386,10 +2386,7 @@
       const bowScale = smooth((localT - 5.0) / 0.8);
       mainGift.bow.scale.setScalar(Math.max(0.01, bowScale));
 
-      setSubtitle(localT < 6.0
-        ? 'Вечером сажусь за стол и аккуратно упаковываю подарки.'
-        : 'Завязываю золотой бантик — подарок для тебя готов!'
-      );
+      setSubtitle('');
     }
 
     // -------------------- SCENE 4: Realistic Sleeping at Night + Foot-of-Bed Camera + Live 3D Dream Cloud! --------------------
@@ -2427,8 +2424,8 @@
       );
 
       setSubtitle(localT < 2.6
-        ? 'Уже глубокая ночь. Я засыпаю...'
-        : 'А во сне мы сидим на лавочке под снегом и обнимаемся. ♥'
+        ? ''
+        : '«Как же мне хочется, чтобы мы сейчас были вот так... ♥»'
       );
     }
 
@@ -2450,7 +2447,7 @@
         s5Phone.group.visible = false;
         finaleCard.classList.add('hidden');
         setCameraGoal(0.85, 2.05, 1.05, -0.05, 1.95, -3.5);
-        setSubtitle('За окном гремят новогодние салюты...');
+        setSubtitle('');
       } else {
         s5Phone.group.visible = true;
         s5Sasha.headPivot.rotation.set(0.18, -0.22, 0);
@@ -2489,10 +2486,10 @@
 
         if (localT > 11.2) {
           finaleCard.classList.remove('hidden');
-          setSubtitle('С Новым годом, Соня! ❤️');
+          setSubtitle('«С Новым годом, моя Соня. ♥»');
         } else {
           finaleCard.classList.add('hidden');
-          setSubtitle('Открываю телефон и пишу тебе самое главное...');
+          setSubtitle('');
         }
       }
     }
