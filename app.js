@@ -78,7 +78,36 @@
       else bgMusic.pause();
     }
 
-    return { start, update, togglePause };
+    function stopImmediately() {
+      if (!bgMusic) return;
+      bgMusic.pause();
+      fadeVal = 0;
+    }
+
+    // Stop music immediately when user leaves, switches tabs, locks phone, or closes the page
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopImmediately();
+      } else if (isStarted && isPlaying) {
+        bgMusic.play().catch(() => {});
+      }
+    });
+    window.addEventListener('pagehide', stopImmediately);
+    window.addEventListener('beforeunload', stopImmediately);
+    window.addEventListener('freeze', stopImmediately);
+    window.addEventListener('blur', stopImmediately);
+    window.addEventListener('focus', () => {
+      if (isStarted && isPlaying && !document.hidden) {
+        bgMusic.play().catch(() => {});
+      }
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted && isStarted && isPlaying && !document.hidden) {
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    return { start, update, togglePause, stopImmediately };
   })();
 
   function triggerCameraFlash() {
@@ -107,11 +136,26 @@
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 120);
   camera.position.copy(camPosCurr);
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  // Responsive FOV so portrait mobile phones keep the FULL scene comfortably in frame!
+  function updateViewportSize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const aspect = w / Math.max(1, h);
+    camera.aspect = aspect;
+    if (aspect < 1) {
+      // Smoothly widen vertical FOV on narrow portrait phones (prevents side cropping!)
+      const portraitFov = Math.min(72, Math.max(46, 42 / Math.pow(aspect, 0.68)));
+      camera.fov = portraitFov;
+    } else {
+      camera.fov = 42;
+    }
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+    renderer.setSize(w, h);
+  }
+  updateViewportSize();
+
+  window.addEventListener('resize', updateViewportSize);
+  window.addEventListener('orientationchange', () => setTimeout(updateViewportSize, 120));
 
   // ---------------- Procedural Textures ----------------
   function makeWoodTexture(base = '#9a6532', dark = '#6b411c', lines = 6) {
