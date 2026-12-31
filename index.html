@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Саша & Соня</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene-canvas"></canvas>
+
+    <!-- Subtle cinematic vignette -->
+    <div class="cinema-vignette" aria-hidden="true"></div>
+
+    <!-- Crisp camera shutter flash for Scene 3 photo -->
+    <div id="camera-flash" class="camera-flash" aria-hidden="true"></div>
+
+    <!-- Minimal single-button film intro (required by browsers to start music cleanly) -->
+    <div id="intro-overlay" class="intro-overlay">
+      <div class="intro-card">
+        <h1 class="intro-title">Саша <span class="heart-accent">♥</span> Соня</h1>
+        <p class="intro-sub">Маленькая история для тебя</p>
+        <button id="start-btn" class="btn-primary">
+          <span class="btn-icon">▶</span> Смотреть
+        </button>
+      </div>
+    </div>
+
+    <audio id="bg-music" preload="auto" loop src="music/bud-moim-smyslom.mp3"></audio>
+
+    <!-- Subtle comic bubble (matches reference screenshot style) -->
+    <div id="comic-bubble" class="comic-bubble hidden" aria-hidden="true">
+      <div class="cloud-body">
+        <div id="bubble-content" class="bubble-content"></div>
+      </div>
+      <div class="cloud-dot dot-1"></div>
+      <div class="cloud-dot dot-2"></div>
+    </div>
+
+    <!-- Finale heartfelt card -->
+    <div id="finale-card" class="finale-card hidden">
+      <div class="finale-heart">🎆 ♥</div>
+      <div class="finale-title">С Новым годом, Соня!</div>
+      <div class="finale-text">Пусть в новом году мы будем чаще рядом.</div>
+      <div class="finale-sign">— Твой Саша</div>
+      <button id="replay-btn" class="btn-primary finale-btn">↺ Смотреть снова</button>
+    </div>
+
+    <!-- Bold outlined cinematic subtitle -->
+    <div id="subtitle-wrap" class="subtitle-wrap">
+      <div id="subtitle-text" class="subtitle-text"></div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
