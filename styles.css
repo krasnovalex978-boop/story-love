@@ -1,0 +1,347 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0e1220;
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #fff;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Soft film vignette for extra cinema depth */
+.cinema-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0) 56%, rgba(6, 9, 18, 0.48) 100%);
+}
+
+/* Camera Flash Overlay */
+.camera-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.48s ease-out;
+}
+
+.camera-flash.flash-on {
+  opacity: 0.96;
+  transition: none;
+}
+
+/* Minimal Intro Overlay */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(20, 24, 42, 0.65), rgba(8, 10, 18, 0.92));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.75s ease, visibility 0.75s ease;
+}
+
+.intro-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-card {
+  max-width: 400px;
+  width: calc(100% - 36px);
+  padding: 38px 30px;
+  border-radius: 28px;
+  background: rgba(20, 24, 40, 0.84);
+  border: 1.5px solid rgba(255, 222, 179, 0.24);
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.58);
+  text-align: center;
+}
+
+.intro-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 10px;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+.heart-accent {
+  color: #ff6b8b;
+  display: inline-block;
+  animation: pulseHeart 1.8s infinite ease-in-out;
+}
+
+.intro-sub {
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(235, 240, 255, 0.8);
+  margin-bottom: 28px;
+}
+
+.btn-primary {
+  border: none;
+  cursor: pointer;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7a92 0%, #ff4f76 100%);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(255, 79, 118, 0.42);
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(255, 79, 118, 0.52);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* Comic Thought Bubble */
+.comic-bubble {
+  position: fixed;
+  top: 11%;
+  right: 8%;
+  z-index: 18;
+  pointer-events: none;
+  transform-origin: bottom left;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.comic-bubble.hidden {
+  opacity: 0;
+  transform: scale(0.45) translateY(24px);
+}
+
+.cloud-body {
+  position: relative;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 15px 20px;
+  background: #fdfdfd;
+  color: #1f2433;
+  border: 3.5px solid #1a1d28;
+  border-radius: 36px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.22), 0 18px 34px rgba(0, 0, 0, 0.32);
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.3;
+  animation: floatBubble 2.8s infinite ease-in-out;
+}
+
+.cloud-body::before,
+.cloud-body::after {
+  content: '';
+  position: absolute;
+  background: #fdfdfd;
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.cloud-body::before {
+  width: 30px;
+  height: 30px;
+  top: -12px;
+  left: 26px;
+}
+
+.cloud-body::after {
+  width: 36px;
+  height: 36px;
+  top: -14px;
+  right: 28px;
+}
+
+.bubble-content {
+  position: relative;
+  z-index: 2;
+}
+
+.bubble-sender {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #ff4f78;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.bubble-msg {
+  font-size: 14px;
+  color: #1a1e2e;
+}
+
+.bubble-emoji {
+  font-size: 26px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.cloud-dot {
+  position: absolute;
+  background: #fdfdfd;
+  border: 3px solid #1a1d28;
+  border-radius: 50%;
+}
+
+.dot-1 {
+  width: 18px;
+  height: 18px;
+  bottom: -14px;
+  left: 22px;
+}
+
+.dot-2 {
+  width: 11px;
+  height: 11px;
+  bottom: -27px;
+  left: 10px;
+}
+
+/* Bold Outlined Cinematic Subtitles */
+.subtitle-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  z-index: 24;
+  width: min(90vw, 780px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.subtitle-text {
+  display: inline-block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(18px, 2.8vw, 29px);
+  font-weight: 800;
+  line-height: 1.28;
+  color: #ffffff;
+  text-shadow:
+    -2px -2px 0 #121216,
+     2px -2px 0 #121216,
+    -2px  2px 0 #121216,
+     2px  2px 0 #121216,
+     0px  4px 14px rgba(0, 0, 0, 0.78);
+}
+
+/* Finale Card */
+.finale-card {
+  position: fixed;
+  left: 28px;
+  top: 28px;
+  z-index: 26;
+  max-width: 285px;
+  background: rgba(16, 20, 36, 0.78);
+  border: 1.5px solid rgba(255, 208, 148, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 20px 22px;
+  border-radius: 22px;
+  text-align: left;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.finale-card.hidden {
+  opacity: 0;
+  transform: translateY(14px) scale(0.94);
+  pointer-events: none;
+}
+
+.finale-heart {
+  font-size: 22px;
+  color: #ff6b8b;
+  margin-bottom: 4px;
+}
+
+.finale-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.finale-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(245, 246, 255, 0.88);
+  margin-bottom: 8px;
+}
+
+.finale-sign {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffd89b;
+  margin-bottom: 14px;
+}
+
+.finale-btn {
+  padding: 10px 18px;
+  font-size: 13px;
+}
+
+@keyframes pulseHeart {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+@keyframes floatBubble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@media (max-width: 768px) {
+  .comic-bubble {
+    top: 8%;
+    right: 6%;
+  }
+  .cloud-body {
+    min-width: 145px;
+    max-width: 205px;
+    padding: 11px 15px;
+    font-size: 12px;
+  }
+  .finale-card {
+    left: 14px;
+    top: 14px;
+    max-width: 230px;
+    padding: 14px 16px;
+  }
+  .subtitle-wrap {
+    bottom: 24px;
+  }
+}
