@@ -253,12 +253,18 @@ html, body {
   font-weight: 800;
   line-height: 1.28;
   color: #ffffff;
+  opacity: 1;
+  transition: opacity 0.45s ease;
   text-shadow:
     -2px -2px 0 #121216,
      2px -2px 0 #121216,
     -2px  2px 0 #121216,
      2px  2px 0 #121216,
      0px  4px 14px rgba(0, 0, 0, 0.78);
+}
+
+.subtitle-text:empty {
+  opacity: 0;
 }
 
 /* Finale Card */
