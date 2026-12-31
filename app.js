@@ -1017,29 +1017,100 @@
     return { root, headPivot, torso, chain, leftArm, rightArm, leftLeg, rightLeg, setMood };
   }
 
+  // Refined, realistic multi-segment 3D finger-heart hand (rounded phalanges, knuckles, nails)
   function createFingerHeartHand() {
     const g = new THREE.Group();
-    const skin = mat('#edc29c', 0.46, 0.05);
-    const sleeve = mat('#263a5c', 0.6, 0.04);
+    const skin = mat('#ecc09a', 0.44, 0.04);
+    const skinWarm = mat('#e1ae84', 0.48, 0.04);
+    const nailMat = mat('#f8e4d8', 0.25, 0.08);
+    const sleeve = mat('#263a5c', 0.65, 0.03);
 
-    const cuff = box(0.28, 0.52, 0.24, sleeve); cuff.position.set(0, -0.45, 0);
-    const palm = box(0.26, 0.28, 0.14, skin); palm.position.set(0, -0.06, 0);
-    g.add(cuff, palm);
-
-    for (let i = 0; i < 3; i++) {
-      const f = box(0.065, 0.14, 0.13, skin);
-      f.position.set(0.095 - i * 0.068, 0.04, 0.08);
-      f.rotation.x = 0.75;
-      g.add(f);
+    // Helper for a rounded finger segment with sphere joints + optional fingernail
+    function addPhalanx(parent, rTop, rBot, len, yPos, withNail = false) {
+      const seg = new THREE.Group();
+      seg.position.y = yPos;
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 14), skin);
+      cyl.castShadow = true;
+      const joint = new THREE.Mesh(new THREE.SphereGeometry(rBot, 14, 12), skinWarm);
+      joint.position.y = -len / 2;
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(rTop, 14, 12), skin);
+      tip.position.y = len / 2;
+      seg.add(cyl, joint, tip);
+      if (withNail) {
+        const nail = new THREE.Mesh(new THREE.BoxGeometry(rTop * 1.15, len * 0.42, 0.008), nailMat);
+        nail.position.set(0, len * 0.28, rTop * 0.88);
+        seg.add(nail);
+      }
+      parent.add(seg);
+      return seg;
     }
 
-    const indexF = box(0.072, 0.28, 0.072, skin);
-    indexF.position.set(-0.07, 0.18, 0.02); indexF.rotation.z = -0.46;
-    const thumbF = box(0.075, 0.24, 0.075, skin);
-    thumbF.position.set(-0.02, 0.14, 0.08); thumbF.rotation.z = 0.54;
-    const miniHeart = createHeart3D('#ff5c82', 0.26);
-    miniHeart.position.set(-0.04, 0.34, 0.08);
-    g.add(indexF, thumbF, miniHeart);
+    // Subtle wrist peeking from the edge (sleeve kept further back out of frame)
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.24, 16), skinWarm);
+    wrist.scale.set(1.0, 1.0, 0.68);
+    wrist.position.set(0, -0.22, 0);
+    g.add(wrist);
+
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.28, 16), sleeve);
+    cuff.scale.set(1.0, 1.0, 0.78);
+    cuff.position.set(0, -0.46, 0);
+    g.add(cuff);
+
+    // Sculpted palm (rounded oval block)
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.105), skin);
+    palm.position.set(0, -0.02, 0);
+    const palmPad = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), skin);
+    palmPad.scale.set(1.05, 0.95, 0.52);
+    palmPad.position.set(0, -0.03, 0.015);
+    g.add(palm, palmPad);
+
+    // Curled middle, ring, and pinky fingers with rounded knuckles
+    const curlDefs = [
+      { x: 0.012, r: 0.031, len: 0.12 },
+      { x: 0.068, r: 0.029, len: 0.11 },
+      { x: 0.118, r: 0.025, len: 0.09 }
+    ];
+    curlDefs.forEach(({ x, r, len }) => {
+      const f = new THREE.Group();
+      f.position.set(x, 0.09, 0.01);
+      f.rotation.x = 0.85;
+      addPhalanx(f, r * 0.9, r, len, len * 0.42, false);
+      const tipCurl = new THREE.Group();
+      tipCurl.position.set(0, len * 0.85, 0);
+      tipCurl.rotation.x = 1.15;
+      addPhalanx(tipCurl, r * 0.8, r * 0.88, len * 0.78, len * 0.32, false);
+      f.add(tipCurl);
+      g.add(f);
+    });
+
+    // Articulated INDEX finger angled gracefully across to form half of the heart
+    const indexRoot = new THREE.Group();
+    indexRoot.position.set(-0.065, 0.09, 0.005);
+    indexRoot.rotation.set(0.12, 0, -0.34);
+    addPhalanx(indexRoot, 0.028, 0.032, 0.11, 0.055, false);
+    const indexDist = new THREE.Group();
+    indexDist.position.set(0, 0.115, 0);
+    indexDist.rotation.set(0.28, 0, -0.22);
+    addPhalanx(indexDist, 0.024, 0.028, 0.105, 0.05, true);
+    indexRoot.add(indexDist);
+    g.add(indexRoot);
+
+    // Articulated THUMB crossing softly over the index finger (🫰)
+    const thumbRoot = new THREE.Group();
+    thumbRoot.position.set(-0.095, -0.02, 0.048);
+    thumbRoot.rotation.set(0.18, 0.15, 0.56);
+    addPhalanx(thumbRoot, 0.032, 0.036, 0.115, 0.058, false);
+    const thumbDist = new THREE.Group();
+    thumbDist.position.set(0, 0.12, 0);
+    thumbDist.rotation.set(-0.1, 0, 0.18);
+    addPhalanx(thumbDist, 0.028, 0.031, 0.1, 0.05, true);
+    thumbRoot.add(thumbDist);
+    g.add(thumbRoot);
+
+    // Delicate glowing mini heart hovering right above the crossed fingertips
+    const miniHeart = createHeart3D('#ff5c82', 0.22);
+    miniHeart.position.set(-0.04, 0.30, 0.08);
+    g.add(miniHeart);
 
     return { group: g, miniHeart };
   }
@@ -2322,10 +2393,11 @@
 
         s2Leash.visible = false;
         s2FingerHand.group.visible = true;
-        s2FingerHand.group.rotation.set(-Math.PI / 2, 0, Math.PI - 0.28);
-        s2FingerHand.miniHeart.rotation.set(0, 0, Math.sin(timeSec * 3) * 0.12);
+        s2FingerHand.group.rotation.set(-Math.PI / 2, 0, Math.PI - 0.24);
+        s2FingerHand.miniHeart.rotation.set(0, 0, Math.sin(timeSec * 3) * 0.1);
         const enterP = smooth((localT - 8.2) / 1.0);
-        s2FingerHand.group.position.set(lerp(-0.92, -0.26, enterP), 1.02, lerp(0.02, 0.42, enterP));
+        // Pulled closer toward Sasha so only the realistic fingers and a bit of wrist peek in from the edge!
+        s2FingerHand.group.position.set(lerp(-0.98, -0.28, enterP), 1.04, lerp(-0.18, 0.16, enterP));
         s2Phone.group.visible = false;
 
         setCameraGoal(0.0, 2.25, 0.04, 0.0, 0.02, 0.78);
